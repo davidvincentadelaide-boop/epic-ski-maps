@@ -1,0 +1,70 @@
+{
+ "hotham": [
+  {
+   "pages": [
+    {
+     "url": "data/trailmaps/hotham_2025_h_25_trail_map_240425-1.jpg?v=fb13184a",
+     "w": 4096,
+     "h": 2434,
+     "bytes": 2541085
+    }
+   ],
+   "season": "2025",
+   "holder": "Mt Hotham Alpine Resort",
+   "domain": "mthotham.com.au",
+   "file": "hotham_2025_h_25_Trail_Map_240425.jpg",
+   "official": true
+  }
+ ],
+ "falls-creek": [
+  {
+   "pages": [
+    {
+     "url": "data/trailmaps/falls-creek_on-mountain_mar22-1.jpg?v=48427eac",
+     "w": 1190,
+     "h": 842,
+     "bytes": 299305
+    }
+   ],
+   "season": "2022",
+   "holder": "Falls Creek Alpine Resort",
+   "domain": "fallscreek.com.au",
+   "file": "falls-creek_on-mountain_Mar22.jpg",
+   "official": true
+  }
+ ],
+ "perisher": [
+  {
+   "pages": [
+    {
+     "url": "data/trailmaps/perisher_2026_updatedtrailmap26-1.jpg?v=5333a952",
+     "w": 1339,
+     "h": 944,
+     "bytes": 406374
+    }
+   ],
+   "season": "2026",
+   "holder": "Perisher Blue Pty Ltd",
+   "domain": "perisher.com.au",
+   "file": "perisher_2026_UpdatedTrailMap26.jpg",
+   "official": true,
+   "note": "2026 map (small image). The larger 2025 A0 map is the next page."
+  },
+  {
+   "pages": [
+    {
+     "url": "data/trailmaps/perisher_2025_doubletrouble_a0_feb25-1.jpg?v=edae1a9e",
+     "w": 4096,
+     "h": 2897,
+     "bytes": 1651966
+    }
+   ],
+   "season": "2025",
+   "holder": "Perisher Blue Pty Ltd",
+   "domain": "perisher.com.au",
+   "file": "perisher_2025_DoubleTrouble_A0_Feb25.pdf",
+   "official": true,
+   "label": "2025 (large, A0)"
+  }
+ ]
+}

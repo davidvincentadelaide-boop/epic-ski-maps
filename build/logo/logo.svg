@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Epic Ski Maps logo: white peaks, orange sun, green snow line, dark green field (same art as the opening screen
+       in app/index.html; app/icons/epic-*.png are rendered from it) -->
+  <rect width="1024" height="1024" fill="#12372a"/>
+  <g id="art">
+    <circle cx="700" cy="330" r="110" fill="#f2a33a"/>
+    <path d="M110 772 L360 380 L470 540 L600 330 L914 772 Z" fill="#fff"/>
+    <path d="M110 772 L360 380 L410 455 L330 772 Z" fill="#d8e6ef"/>
+    <path d="M190 690 C 320 650, 410 720, 560 676 S 760 650, 860 700" fill="none" stroke="#12372a" stroke-width="34"/>
+  </g>
+</svg>

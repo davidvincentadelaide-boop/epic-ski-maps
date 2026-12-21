@@ -1,0 +1,16 @@
+{
+ "_about": "Official trail maps bundled with each area download. One entry per resort; the first map is the main one, any others are extras. 'files' are names in trailmaps-src/ (the first one present is used, so list the newest first). Run: python3 build/trailmaps.py. 'holder' is the credit after the copyright sign; 'domain' is the site the map belongs to. Sources: the user's Drive folder 'Epic Australia Ski Maps' (Hotham, Perisher), and fallscreek.com.au for the interim Falls Creek map (the Drive copy, 19489_FC_FA2_TrailMaps_OnMountain_WEB_Jun24.jpg, is over the Drive connector's 10 MB limit: drop it into trailmaps-src/ and re-run to swap it in).",
+ "hotham": [
+  {"files": ["hotham_2025_h_25_Trail_Map_240425.jpg"], "season": "2025", "holder": "Mt Hotham Alpine Resort", "domain": "mthotham.com.au"}
+ ],
+ "falls-creek": [
+  {"files": ["19489_FC_FA2_TrailMaps_OnMountain_WEB_Jun24.jpg", "falls-creek_on-mountain_Mar22.jpg"],
+   "season_by_file": {"19489_FC_FA2_TrailMaps_OnMountain_WEB_Jun24.jpg": "2024", "falls-creek_on-mountain_Mar22.jpg": "2022"},
+   "holder": "Falls Creek Alpine Resort", "domain": "fallscreek.com.au"}
+ ],
+ "perisher": [
+  {"files": ["perisher_2026_UpdatedTrailMap26.jpg"], "season": "2026", "holder": "Perisher Blue Pty Ltd", "domain": "perisher.com.au",
+   "note": "2026 map (small image). The larger 2025 A0 map is the next page."},
+  {"files": ["perisher_2025_DoubleTrouble_A0_Feb25.pdf"], "season": "2025", "holder": "Perisher Blue Pty Ltd", "domain": "perisher.com.au", "label": "2025 (large, A0)"}
+ ]
+}

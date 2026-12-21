@@ -1,0 +1,19 @@
+{
+  "id": "/epic-ski-maps/",
+  "name": "Epic Ski Maps",
+  "short_name": "Epic Ski Maps",
+  "description": "Offline backcountry maps for Mount Hotham, Falls Creek and Perisher",
+  "start_url": "/epic-ski-maps/",
+  "scope": "/epic-ski-maps/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "en-AU",
+  "background_color": "#12372a",
+  "theme_color": "#12372a",
+  "icons": [
+    { "src": "icons/epic-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/epic-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/epic-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/epic-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

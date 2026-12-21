@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Epic Ski Maps">
+<meta name="theme-color" content="#12372a">
+<title>Epic Ski Maps</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/epic-apple-touch-icon.png">
+<link rel="icon" href="icons/epic-icon-192.png">
+<!-- Paint at once: this inline opening screen needs nothing from storage. The stylesheets load without blocking the
+     first paint (on a phone holding every map area, the first storage read after launch can take several seconds). -->
+<style>
+html, body { margin: 0; background: #12372a; }
+#boot { position: fixed; inset: 0; z-index: 2147483647; background: #12372a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  font: 600 17px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; text-align: center; padding: 0 28px; }
+#boot svg { width: 76px; height: 56px; }
+#boot small { font-weight: 400; font-size: 14px; opacity: .85; max-width: 300px; min-height: 3.6em; }
+</style>
+<link rel="stylesheet" href="vendor/maplibre-gl.css" media="print" onload="this.media='all'; window.__css1 = 1; window.__bootTry && __bootTry()">
+<link rel="stylesheet" href="style.css?v=20261221000000" media="print" onload="this.media='all'; window.__css2 = 1; window.__bootTry && __bootTry()">
+</head>
+<body>
+<div id="boot" role="status"><svg viewBox="90 186 844 614" aria-hidden="true"><rect x="90" y="186" width="844" height="614" rx="0" fill="none"/><circle cx="700" cy="330" r="110" fill="#f2a33a"/><path d="M110 772 L360 380 L470 540 L600 330 L914 772 Z" fill="#fff"/><path d="M110 772 L360 380 L410 455 L330 772 Z" fill="#d8e6ef"/><path d="M190 690 C 320 650, 410 720, 560 676 S 760 650, 860 700" fill="none" stroke="#12372a" stroke-width="34"/></svg>Epic Ski Maps<small id="boot-msg">Opening…</small></div>
+<script>
+/* Opening screen: shown until the styles have loaded and the app has started. After a few seconds it says why. */
+(function () {
+  var t0 = Date.now();
+  window.__bootTry = function () {
+    var b = document.getElementById('boot');
+    if (b && window.__css1 && window.__css2 && window.__appStarted) { b.remove(); window.__bootMs = Date.now() - t0; }
+  };
+  setTimeout(function () { var m = document.getElementById('boot-msg'); if (m && document.getElementById('boot')) m.textContent = 'Opening the stored maps…'; }, 3000);
+  setTimeout(function () { var b = document.getElementById('boot'); if (b) b.remove(); }, 45000);   // never trap the user behind it
+})();
+</script>
+<div id="recbar" hidden aria-hidden="true"></div>
+<script>
+/* iOS home-screen apps can report a layout height shorter than the screen, leaving a black band at the bottom.
+   In standalone mode, size the page to the real screen height instead. */
+(function () {
+  function fit() {
+    var standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    var land = innerWidth > innerHeight;
+    var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    var h = (standalone && full > innerHeight) ? full : innerHeight;
+    document.documentElement.style.setProperty('--appH', h + 'px');
+    window.__fit = { standalone: !!standalone, screen: screen.width + 'x' + screen.height, inner: innerWidth + 'x' + innerHeight, used: h };
+  }
+  fit(); addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+})();
+</script>
+<div id="map"></div>
+
+<!-- top bar: resort chip, layers and compass; everything else lives in the layers sheet -->
+<header id="header">
+  <span id="apptitle"><svg id="logo" viewBox="90 186 844 614" width="30" height="20" aria-hidden="true"><rect x="90" y="186" width="844" height="614" rx="0" fill="none"/><circle cx="700" cy="330" r="110" fill="#f2a33a"/><path d="M110 772 L360 380 L470 540 L600 330 L914 772 Z" fill="#fff"/><path d="M110 772 L360 380 L410 455 L330 772 Z" fill="#d8e6ef"/><path d="M190 690 C 320 650, 410 720, 560 676 S 760 650, 860 700" fill="none" stroke="#12372a" stroke-width="34"/></svg>Epic Ski Maps</span>
+  <select id="resort" aria-label="Resort"></select>
+</header>
+<div id="topbar">
+  <div id="warnbar" hidden></div>
+</div>
+<div id="topright">
+  <button id="btn-layers" class="iconbtn" title="Map layers" aria-label="Map layers"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5"/></svg><span class="lab">Layers</span></button>
+  <button id="btn-compass" class="iconbtn" title="Tap: north up. Tap again: heading up" aria-label="Compass: north up or heading up"><svg id="needle" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2.5 15.5 12h-7L12 2.5Z" fill="#d32f2f" stroke="none"/><path d="M12 21.5 8.5 12h7L12 21.5Z" fill="#333" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/></svg><span class="lab">North</span></button>
+  <button id="btn-help" class="iconbtn" title="How to use" aria-label="How to use"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg><span class="lab">Help</span></button>
+</div>
+
+<!-- right-hand tools: one solid strip, line icons, 44 px targets -->
+<div id="rightbtns">
+  <button id="btn-centre" title="Centre on me" aria-label="Centre on me"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg><span class="lab">Me</span></button>
+  <button id="btn-lines" title="Lines: import GPX or draw" aria-label="Lines"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span class="lab">Lines</span></button>
+  <button id="btn-awake" title="Keep screen on" aria-label="Keep screen on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lab">Awake</span></button>
+  <button id="btn-share" title="Emergency: my position and phone numbers" aria-label="Emergency: my position and phone numbers"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="lab">SOS</span></button>
+  <button id="btn-storage" title="Offline storage" aria-label="Offline storage"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 20.5h16"/></svg><span class="lab">Offline</span><span id="storage-badge" hidden>!</span></button>
+  <button id="btn-rec" title="Record my track" aria-label="Record my track" aria-pressed="false"><span class="recdot" aria-hidden="true"></span><span class="lab">REC</span></button>
+</div>
+
+<!-- bottom-left: position line, scale and credits in one block -->
+<div id="infobar">
+  <div id="readout" role="button" tabindex="0" aria-expanded="false" title="Tap for coordinates and details">
+    <div id="ro-line">GPS: waiting…</div>
+    <div id="ro-more" hidden>
+    <div id="ro-pos">GPS: waiting…</div>
+    <div id="ro-alt"></div>
+    <div id="ro-map"></div>
+    <div id="ro-cov" class="bad" hidden></div>
+    <div id="ro-head"></div>
+    <div id="ro-fit" class="small"></div>
+    <div id="ro-awake" class="bad" hidden>Screen kept on: uses more battery</div>
+    </div>
+  </div>
+  <div id="inforow"><div id="scalehost"></div><div id="attrib"><a href="#" id="attrib-more" aria-label="How to use, sources and limits">ⓘ</a> <a href="#" id="attrib-src">NSW Spatial Services · Vicmap · Copernicus</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+</div>
+
+<!-- slope legend (always visible while slope shading is on) -->
+<div id="slopelegend" hidden>
+  <div class="lgtop"><b>Slope angle only, not avalanche risk</b><button id="lg-info" aria-expanded="false" aria-label="About slope shading">ⓘ</button></div>
+  <div class="sw"><i style="background:rgba(255,214,0,.75)"></i>30° <i style="background:rgba(255,140,0,.75)"></i>35° <i style="background:rgba(226,30,40,.75)"></i>40° <i style="background:rgba(155,47,174,.8)"></i>45°+</div>
+  <div class="hint2" hidden>Each colour starts at the angle shown (30–35°, 35–40°, 40–45°, 45° and steeper). Unshaded is not safe: slides can start on or run out onto gentler ground. From Vicmap 10 m elevation (Victoria) and NSW 5 m elevation (Perisher), lightly smoothed, so short steps, rolls and cornices aren't shown and the steepest few metres can read a few degrees low.</div>
+</div>
+
+<!-- drawing toolbar -->
+<div id="drawbar" hidden>
+  <span id="draw-info">Tap the map to add points</span>
+  <button id="draw-undo">Undo</button>
+  <button id="draw-finish">Save</button>
+  <button id="draw-cancel">Cancel</button>
+</div>
+
+<!-- first screen: disclaimer -->
+<div id="intro" class="modal">
+  <div class="card">
+    <h1>Epic Ski Maps</h1>
+    <p class="warn"><strong>This is a map, not a safety tool.</strong> It shows no avalanche ratings, snowpack, hazard or route advice, and nothing on it means a slope is safe.</p>
+    <ul>
+      <li>Contour lines are computer-generated from government elevation data and can be wrong.</li>
+      <li>GPS position can be off by tens of metres. Check the ± value.</li>
+      <li><strong>GPS stops when the screen locks</strong> or you switch apps. This app can't track in your pocket.</li>
+      <li><span class="dotkey" aria-hidden="true"></span> The navy dotted line is an <strong>approximate ski area from OpenStreetMap, not the patrolled boundary</strong>. Inside it does not mean in bounds; follow the resort's signs, ropes and gates.</li>
+      <li>Download your areas on wifi before you go (<b>Offline</b> button, bottom right), then test in airplane mode.</li>
+      <li>Before heading out, read today's <a href="https://mountainsafetycollective.org/backcountry-conditions-reports" target="_blank" rel="noopener">Mountain Safety Collective backcountry conditions report</a> (needs signal) and lodge a trip intention.</li>
+    </ul>
+    <button id="intro-ok" class="primary">I understand, start GPS</button>
+    <button id="intro-help" class="linkbtn">How to use</button>
+  </div>
+</div>
+
+<!-- storage panel -->
+<div id="storage" class="modal" hidden>
+  <div class="card wide">
+    <div class="cardhead"><h2>Offline storage</h2><button class="close" data-close="storage">✕</button></div>
+    <p class="small"><span id="st-usage"></span> · <span id="st-persist"></span></p>
+    <p class="hint">Download on wifi with the app open and the screen on. The map files come from this site and NSW Spatial Services. Leave the app in front until each area says <em>Fully stored</em>.</p>
+    <div id="sc-out" hidden></div>
+    <div id="st-areas"></div>
+    <div id="tm-sec" class="area">
+      <div class="top"><b class="grow">Official trail maps</b><span id="tm-count" class="small"></span></div>
+      <p class="hint">Each resort's own map, credited to the resort, stored with that area's download and opened offline. To use a newer one, save it on this phone and tap <b>Replace</b>; <b>Use built-in</b> goes back.</p>
+      <p id="tm-status" class="small" aria-live="polite"></p>
+      <div id="tm-list"></div>
+    </div>
+    <div class="stickyfoot"><div class="row"><button id="st-download" class="primary">Download selected</button><button id="st-verify">Check all</button><button id="st-selfcheck">Self-check</button><button id="st-stop" hidden>Stop</button></div>
+    <p id="st-status" class="small"></p></div>
+  </div>
+</div>
+
+<!-- lines panel -->
+<div id="lines" class="modal" hidden>
+  <div class="card wide">
+    <div class="cardhead"><h2>Lines</h2><button class="close" data-close="lines">✕</button></div>
+    <div class="row">
+      <button id="ln-draw" class="primary">Draw a line</button>
+      <label class="filebtn">Import GPX<input id="ln-file" type="file" multiple></label>
+    </div>
+    <div id="ln-list"></div>
+    <p class="hint">Lines are saved on this phone and show on every layer, offline.</p>
+    <h3 class="sub">Track</h3>
+    <button id="tr-toggle" class="tog"><span class="sw-ic track"></span><span class="t">Record my track<small>Only while the app is open on screen: locking the screen or switching apps leaves gaps</small></span><span class="sw"></span></button>
+    <p id="tr-stats" class="small"></p>
+    <div class="row"><button id="tr-export">Export GPX</button><button id="tr-clear">Delete track</button></div>
+  </div>
+</div>
+
+<div id="share" class="modal" hidden>
+  <div class="card">
+    <div class="cardhead"><h2>Emergency</h2><button class="close" data-close="share">✕</button></div>
+    <div id="sh-body"></div>
+    <div class="row"><a id="sh-sms" class="btnlink primary" href="#">Text my position</a><button id="sh-copy">Copy my position</button></div>
+    <div class="row sos"><a class="btnlink tel" href="tel:000">📞 000 Police, fire, ambulance</a></div>
+    <p id="sh-patrol" class="patrol"></p>
+    <details><summary class="small">Emergency numbers for all resorts</summary><ul id="sh-all" class="small"></ul></details>
+    <p class="small"><b>Office lines may not answer outside lift hours. In an emergency call 000 first, or tell any lift staff.</b></p>
+    <p class="hint">Calls work without data. A text can get out on one bar of signal when data can't. Say where you are using the coordinates above.</p>
+  </div>
+</div>
+
+<div id="guidebox" class="modal" hidden>
+  <div class="card wide tall">
+    <div class="cardhead"><h2>Guide notes</h2><button class="close" data-close="guidebox">✕</button></div>
+    <iframe id="guideframe" title="Guide notes"></iframe>
+  </div>
+</div>
+
+<!-- layers sheet -->
+<div id="layers" class="modal sheetwrap" hidden>
+  <div class="card sheet">
+    <div class="cardhead"><h2>Map layers</h2><button class="close" data-close="layers" aria-label="Close">✕</button></div>
+    <button id="btn-trailmap" class="tog" title="The resort's own trail map, full screen"><span class="sw-ic tmap"></span><span class="t">Official trail map<small>The resort's own map, full screen. Pinch to zoom</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <div class="lbl">Base map</div>
+    <div id="layerseg" role="tablist">
+      <button data-layer="satellite">Satellite</button>
+      <button data-layer="terrain" class="on">Terrain</button>
+      <button data-layer="blend">Blend</button>
+    </div>
+    <div id="blendrow"><label for="opacity">Contours</label><input id="opacity" type="range" min="0" max="100" value="85"><span id="opacityval">85%</span></div>
+    <div class="lbl">On top</div>
+    <button id="btn-osm" class="tog" title="Lifts and runs from OpenStreetMap"><span class="sw-ic lift"></span><span class="t">Lifts &amp; runs<small>OpenStreetMap. Colour = OSM difficulty</small></span><span class="sw"></span></button>
+    <button id="btn-guide" class="tog" title="Backcountry zones and spots from your spot list"><span class="sw-ic guide"></span><span class="t">Guide notes<small>Approximate zones and spots from your spot list</small></span><span class="sw"></span></button>
+    <button id="btn-skiarea" class="tog" title="Approximate ski area from OpenStreetMap"><span class="sw-ic area"></span><span class="t">Ski area outline<small>Approximate ski area (OpenStreetMap), not the patrolled boundary</small></span><span class="sw"></span></button>
+    <button id="btn-slope" class="tog" title="Slope angle shading (steepness only, not avalanche risk)"><span class="sw-ic slope"></span><span class="t">Slope angle<small>Steepness only, not avalanche risk</small></span><span class="sw"></span></button>
+    <div class="lbl">Battery</div>
+    <button id="btn-saver" class="tog" title="GPS fix every 20 seconds instead of continuously"><span class="sw-ic saver"></span><span class="t">Battery saver<small>GPS every 20 s instead of continuously; the dot updates less often</small></span><span class="sw"></span></button>
+    <button id="btn-dark" class="tog" title="Darker map"><span class="sw-ic dark"></span><span class="t">Dark map<small>Dimmer map; saves some battery on iPhone screens</small></span><span class="sw"></span></button>
+    <div class="lbl">Start-up</div>
+    <div id="homerow"><label for="homeresort">Open at</label><select id="homeresort" aria-label="Resort the app opens at"></select></div>
+    <button id="layers-help" class="linkbtn">How to use this map</button>
+  </div>
+
+</div>
+
+<!-- official trail map viewer, full screen -->
+<div id="tmview" hidden>
+  <div id="tm-bar">
+    <select id="tm-resort" aria-label="Resort"></select>
+    <button id="tm-page" hidden></button>
+    <button id="tm-close" class="close" aria-label="Close trail map">✕</button>
+  </div>
+  <div id="tm-season" hidden></div>
+  <div id="tm-credit" hidden></div>
+  <div id="tm-stage"><img id="tm-img" alt="Official trail map" draggable="false" hidden></div>
+  <div id="tm-empty" hidden><p id="tm-empty-title" class="big"></p><p id="tm-empty-hint" class="hint"></p><button id="tm-add" class="primary">Add a trail map</button></div>
+</div>
+
+<div id="help" class="modal" hidden>
+  <div class="card wide">
+    <div class="cardhead"><h2>How to use</h2><button class="close" data-close="help">✕</button></div>
+    <div class="helpbody">
+      <h3>Before you leave home</h3>
+      <ol>
+        <li>Add the app to your Home Screen (Share, then Add to Home Screen) and always open it from there.</li>
+        <li>On wifi, tap <b>Offline</b>, tick each area you need and tap <b>Download selected</b>. Keep the app open with the screen on until every area says <b>Fully stored ✓</b>. It can take a while.</li>
+        <li>Each area covers its spot zones, lifts and the named access roads, plus 1 km all round (2 km round Guthega for the Main Range trailhead). No outline covers every line: check yours is inside the dashed outline.</li>
+        <li>Tap <b>Offline</b>, <b>Self-check</b>: it reads every stored file and lists anything missing. Then turn on airplane mode, close the app fully, reopen it and look at each area.</li>
+        <li>If the map shows a sharp line with blurry shading or missing 10 m contours on one side, a few stored tiles are damaged. Tap <b>Self-check</b>: it reads every stored tile back, removes the damaged ones and says how many. Then on wifi tap <b>Download / resume</b>: it re-fetches only those tiles.</li>
+        <li>Each time you're on wifi during the trip, open the app once to pick up updates, then tap <b>Offline</b>, <b>Check all</b>. A red warning box at the top, "⚠ Offline map incomplete", means something is missing: tap <b>Download / resume</b>.</li>
+        <li>Keep a few GB free on the phone. If it runs short of space, iOS may clear stored maps. This app keeps its maps apart from Japan Ski Maps on the same site: deleting an area here never touches the Japan maps.</li>
+      </ol>
+      <h3>On the hill</h3>
+      <ul>
+        <li><b>Layers</b>: Terrain (pale topo, the default), Satellite (aerial photo), Blend (photo with shading); your choice is kept. Also contour strength, Lifts &amp; runs, Guide notes (spot zones), Ski area outline and Slope angle.</li>
+        <li><b>Opening</b>: the safety screen shows on your first open each day; later that day the app goes straight to the map. The app opens over Victoria and NSW, asks for your location if it needs to, and once you've answered flies in to your start resort (Mount Hotham until you change it in <b>Layers</b>, Start-up). Tap the map to skip the flight. If the GPS already has a fix inside a map area, it skips the flight and opens on you instead (as <b>Me</b> does). The resort menu at the top names the resort in the middle of the map, and changes as you pan (it shows Resort… when the middle is outside every resort's outline). A resort you pick from it stays named until you move the map.</li>
+        <li><b>North</b>: if the map is turned, tap to put north up. Tap again for heading up (the map turns as you turn). Turn the map yourself with two fingers.</li>
+        <li><b>Me</b>: centre on your position. The ± figure is the GPS error; bigger is worse.</li>
+        <li><b>Lines</b>: <i>Draw a line</i> (tap points on the map, it shows the length) or <i>Import GPX</i> from Files. Lines stay on the phone and work offline.</li>
+        <li><b>Awake</b>: keeps the screen on so GPS keeps going. Uses a lot of battery.</li>
+        <li><b>Official trail map</b> (in Layers): the resort's own map, full screen, stored with each area's download. Pinch or double tap to zoom; the arrow button steps through pages and extra maps. The strip at the top shows the season (amber if it's an older map) and who the map belongs to. To use a newer map, save it on the phone and tap <b>Replace</b> under <b>Offline</b>, Official trail maps.</li>
+        <li><b>Track</b>: tap <b>REC</b>, the bottom button on the right (a red ring), to start recording: the button fills red and pulses slowly, and a thin red line runs across the top of the screen while it records. Tap again to stop. Starting also turns on <b>Awake</b>, because a locked screen stops GPS and leaves gaps, and, inside a map area with a GPS fix, centres the map on you and follows you (as <b>Me</b> does). The same switch, plus GPX export, is in Lines. Gaps still appear if the screen locks or you switch apps. If the app closes while recording, the track carries on when you reopen it, and your first tap (OK, or anywhere on a later open that day) turns Awake back on.</li>
+        <li><b>Battery saver</b> and <b>Dark map</b> (in Layers): GPS every 20 s instead of continuously, and a dimmer map.</li>
+        <li><b>SOS</b>: your coordinates in large print, a 000 call button, then the ski patrol or medical numbers for the resort you're in (or your start resort), each labelled with who it reaches, its hours and its source, and <i>Text</i> or <i>Copy my position</i>.</li>
+        <li><b>Offline</b>: what's stored, how much space it uses, and download or check areas.</li>
+        <li>Guide notes outline each backcountry spot from your spot list: a solid outline is placed from named OpenStreetMap features, a dashed one marked "(estimate)" is from a vague description and may be a few hundred metres off. Tap inside an outline or on a pin for its note, access, exit and source. Purple dots are in-bounds names from the guides, with no zone.</li>
+        <li>Tap the position panel at the bottom left for more detail.</li>
+      </ul>
+      <h3>Limits</h3>
+      <ul>
+        <li><b>This is a map, not a safety tool.</b> It has no avalanche rating, snowpack or route advice. For conditions, read the <a href="https://mountainsafetycollective.org/backcountry-conditions-reports" target="_blank" rel="noopener">Mountain Safety Collective backcountry conditions report</a>.</li>
+        <li>Slope angle shows steepness only, not avalanche risk.</li>
+        <li>The navy dotted ski area outline is approximate, drawn by OpenStreetMap volunteers. It is <b>not the patrolled boundary</b>. Inside the line does not mean in bounds; follow the resort's signs, ropes and gates.</li>
+        <li>GPS can be off by tens of metres, more in trees and steep gullies. It stops when the screen locks or you switch apps.</li>
+        <li>Cold drains the battery fast and can shut the phone down early. Keep it in an inner pocket and carry a power bank.</li>
+      </ul>
+      <details class="mapnotes"><summary><b>What the official trail maps mark that this map doesn't</b></summary>
+      <p class="small">The resorts' own trail maps (artwork, not to scale) mark closed areas, boundaries and patrolled terrain that are not drawn here. Open the built-in map (Layers, Official trail map) and follow the signs, ropes and gates on the mountain.</p></details>
+      <p class="small"><a href="#" id="help-sources">Map sources and terms</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="sources" class="modal" hidden>
+  <div class="card wide">
+    <div class="cardhead"><h2>Map sources</h2><button class="close" data-close="sources">✕</button></div>
+    <ul class="small">
+      <li>Aerial photo, Perisher (NSW): NSW Imagery web service. © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to <a href="https://www.spatial.nsw.gov.au" target="_blank" rel="noopener">spatial.nsw.gov.au</a>. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; stored unchanged. Low zooms over Victoria and NSW come from the same service.</li>
+      <li>Aerial photo, Hotham and Falls Creek (Victoria): Contains modified Copernicus Sentinel data (Sentinel-2, 10 m), processed by this app's build script. Softer than an aerial photo close up.</li>
+      <li>Terrain, contours and slope: Vicmap Elevation DEM 10m, © The State of Victoria, Department of Energy, Environment and Climate Action, <a href="https://discover.data.vic.gov.au/dataset/vicmap-elevation-dem-10m" target="_blank" rel="noopener">CC BY 4.0</a>; NSW 5 m elevation, © State of New South Wales (Spatial Services, DCS NSW), CC BY 4.0; gaps filled from Copernicus GLO-30 DEM, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. Shading and contours are made by this app's build script, not by those agencies. Overview shading at low zoom: Terrain Tiles on AWS Open Data (Mapzen; <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">attribution</a>): Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017.</li>
+      <li>Lifts &amp; runs: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Data available under the <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">Open Database License (ODbL)</a>. Lifts: yellow lines with a dot at each end station (white while slope shading is on). Run colours: green easy, blue intermediate, black advanced/expert, grey = no difficulty in OSM. Ski area outline (optional, navy dots): OSM landuse=winter_sports, drawn by volunteers, not the patrolled boundary. Dashed lines are ski roads and cat tracks, or easy runs whose name says Road, Traverse, Trail or Track. Colours are OSM's tagged difficulty, not a judgement of conditions.</li>
+      <li>Guide notes: zones and spots from your own spot list (The Mountain Journal, Powderhounds and comments), placed at named OpenStreetMap features. Approximate, unofficial. <a href="guide.html">Guide notes and sources</a>.</li>
+      <li>Compass declination: World Magnetic Model 2025 (NOAA NCEI and British Geological Survey), public domain. The compass cone shows true north.</li>
+      <li>Map engine: MapLibre GL JS (BSD-3). Label font: Noto Sans (SIL OFL).</li>
+    </ul>
+    <p class="small">This is a map, not a safety tool. No avalanche, snowpack or route information.</p>
+  </div>
+</div>
+
+<script src="vendor/maplibre-gl.js" defer></script>
+<script src="app.js?v=20261221000000" defer></script>
+<script>
+/* Self-repair: if this page arrived fresh but an older service worker handed it an old style.css or app.js,
+   drop this app's service worker and reload once (online only). Stored map tiles are kept. */
+(function () {
+  var V = '20261221000000';
+  addEventListener('load', function () {
+    var css = getComputedStyle(document.documentElement).getPropertyValue('--build').replace(/["\s]/g, '');
+    if ((css === V && window.APP_BUILD === V) || !navigator.onLine || !navigator.serviceWorker || sessionStorage.getItem('epic:heal') === V) return;
+    sessionStorage.setItem('epic:heal', V);
+    // Only this app's own service worker (scope /epic-ski-maps/). Never getRegistrations(): that would also drop
+    // Japan Ski Maps' worker on the same origin.
+    navigator.serviceWorker.getRegistration('./')
+      .then(function (r) { return r && r.scope.indexOf('/epic-ski-maps/') > -1 ? r.unregister() : null; })
+      .then(function () { location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

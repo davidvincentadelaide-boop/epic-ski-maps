@@ -1,0 +1,205 @@
+:root { --hdrtop: min(20px, var(--sat)); --hdr: calc(46px + var(--hdrtop)); --bot: max(calc(var(--sab) - 14px), 8px); --build: "20261221000000"; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; height: var(--appH, 100%); position: relative; overflow: hidden; font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; background: #12372a; color: #111; }
+#map { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--sat) + var(--hdr)); }
+button { font: inherit; border: 0; border-radius: 10px; padding: 9px 12px; background: #fff; color: #111; }
+button.primary { background: #0a62d0; color: #fff; font-weight: 600; }
+button:disabled { opacity: .45; }
+
+#drawbar { position: absolute; left: 8px; right: 64px; bottom: calc(var(--bot) + 72px); display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,.8); color: #fff; padding: 8px; border-radius: 12px; }
+#drawbar span { flex: 1; font-size: 14px; }
+
+.modal { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10;
+  padding: calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px); }
+.modal[hidden] { display: none; }
+/* panels stay inside the safe area; the header (title + close) is pinned and only the body scrolls */
+.card { background: #fff; border-radius: 16px; padding: 0 16px 16px; max-width: 460px; width: 100%; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.card > :first-child:not(.cardhead) { margin-top: 16px; }
+.card.wide { max-width: 640px; }
+.card h1 { margin: 0 0 8px; font-size: 22px; }
+.card h2 { margin: 0; font-size: 19px; }
+.cardhead { position: sticky; top: 0; z-index: 2; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0 8px; margin-bottom: 4px; border-bottom: 1px solid #eee; }
+.close { background: #eee; width: 44px; height: 44px; padding: 0; font-size: 18px; flex: none; }
+.warn { background: #fff3e0; border-left: 4px solid #e65100; padding: 8px 10px; border-radius: 6px; }
+.hint { color: #555; font-size: 13px; }
+.small { font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.filebtn { position: relative; overflow: hidden; background: #eee; border-radius: 10px; padding: 9px 12px; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; }
+
+.area { border: 1px solid #ddd; border-radius: 12px; padding: 10px; margin: 8px 0; }
+.area .top { display: flex; gap: 8px; align-items: flex-start; }
+.area .top label { flex: 1; font-weight: 600; }
+.area .meta { font-size: 13px; color: #444; margin: 4px 0 6px 26px; }
+.area .state { font-weight: 700; }
+.area .state.ok { color: #1b7f2a; }
+.area .state.bad { color: #c62828; }
+.area .state.none { color: #777; }
+.area progress { width: 100%; height: 10px; }
+.area .btns { display: flex; gap: 6px; margin-left: 26px; }
+.area .btns button { background: #eee; padding: 6px 10px; font-size: 13px; }
+
+.line-item { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eee; padding: 8px 0; }
+.line-item .nm { flex: 1; }
+.line-item button { background: #eee; padding: 6px 10px; font-size: 13px; }
+
+/* GPS marker */
+.me { width: 22px; height: 22px; position: relative; }
+.me .dot { position: absolute; inset: 3px; background: #1a73e8; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,.6); }
+.me .cone { position: absolute; left: -29px; top: -57px; width: 80px; height: 80px; transform-origin: 40px 68px; display: none; }
+.me.stale .dot { background: #888; }
+.gnote p { margin: 4px 0; font-size: 13px; }
+.gnote .small { color: #555; font-size: 11px; }
+
+#slopelegend { position: absolute; left: 8px; right: auto; top: calc(var(--sat) + var(--hdr) + 8px); background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); border-radius: 10px; padding: 4px 6px 5px 10px; font-size: 12px; max-width: calc(100vw - 72px); }
+#slopelegend .sw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 3px 0; }
+#slopelegend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+#slopelegend .hint2 { color: #444; font-size: 11px; }
+#share .big { font: 600 26px/1.2 ui-monospace, Menlo, monospace; margin: 6px 0; user-select: all; -webkit-user-select: all; }
+#share .mid { font: 16px/1.3 ui-monospace, Menlo, monospace; margin: 0 0 6px; }
+.btnlink { display: inline-block; text-decoration: none; border-radius: 10px; padding: 9px 12px; }
+.btnlink.primary { background: #0a62d0; color: #fff; font-weight: 600; }
+.card.tall { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+#guideframe { flex: 1; width: 100%; border: 0; border-radius: 8px; }
+/* storage panel: keep the Download button reachable at the bottom of a long list */
+.stickyfoot { position: sticky; bottom: -16px; background: #fff; padding: 4px 0 12px; margin-bottom: -16px; border-top: 1px solid #eee; z-index: 2; }
+.stickyfoot .row { margin: 6px 0 0; }
+#st-status:empty { display: none; }
+.stickyfoot button:not(.primary), .card .row > button:not(.primary) { background: #eee; }
+
+/* ---- controls: solid backgrounds and dark icons, so they stay readable in glare on snow ---- */
+button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#topbar { position: absolute; top: calc(var(--sat) + var(--hdr) + 8px); left: 8px; right: 64px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; }
+#topbar > * { pointer-events: auto; }
+#header { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--sat) + var(--hdr)); padding: calc(var(--sat) + var(--hdrtop)) calc(var(--sar) + 8px) 0 calc(var(--sal) + 12px);   /* solid navy band of --hdrtop under the status bar (iOS blurs the top edge of a Home Screen app), then contents centred in the 46 px below it */
+  background: #12372a; color: #fff; display: flex; align-items: center; gap: 10px; z-index: 3; border-bottom: 1px solid #0a2219; }
+#apptitle { font-weight: 700; font-size: 17px; letter-spacing: .01em; white-space: nowrap; flex: none; display: flex; align-items: center; gap: 7px; }
+#logo { width: 38px; height: 28px; flex: none; }
+#resort { margin-left: auto; min-width: 0; max-width: 58vw; height: 28px; padding: 0 26px 0 11px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.75); color: #fff;
+  font-family: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis;
+  background: #13345e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center / 11px 8px;
+  -webkit-appearance: none; appearance: none; }
+#resort option, #resort optgroup { color: #111; background: #fff; }
+@media (max-width: 340px) { #apptitle { font-size: 15px; } }
+#warnbar { flex-basis: 100%; background: #b71c1c; color: #fff; padding: 6px 10px; border-radius: 10px; font-weight: 600; font-size: 13px; }
+#topright { position: absolute; top: calc(var(--sat) + var(--hdr) + 8px); right: calc(var(--sar) + 8px); display: flex; flex-direction: column; gap: 8px; }
+.iconbtn, #rightbtns button { width: 48px; height: 52px; padding: 3px 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: #fff; color: #111; position: relative; }
+.iconbtn { border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+#needle { width: 26px; height: 26px; transition: transform .15s linear; }
+#btn-compass.on { background: #0a62d0; }
+#btn-compass.on #needle path:last-of-type { fill: #fff; }
+#rightbtns { position: absolute; right: calc(var(--sar) + 8px); bottom: var(--bot); display: flex; flex-direction: column; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); overflow: visible; }
+#rightbtns button { border-radius: 0; background: transparent; }
+#rightbtns button + button { border-top: 1px solid #ddd; }
+#rightbtns button:first-child { border-radius: 12px 12px 0 0; }
+#rightbtns button:last-child { border-radius: 0 0 12px 12px; }
+#rightbtns button.on { background: #0a62d0; color: #fff; }
+#storage-badge { position: absolute; top: 2px; right: 2px; background: #c62828; color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; }
+
+/* bottom-left: one block for position, scale and credits */
+#infobar { position: absolute; left: calc(var(--sal) + 8px); bottom: var(--bot); max-width: calc(100vw - 72px); background: #fff; color: #111; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.35); padding: 5px 9px 4px; }
+#readout { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+#readout .bad, #ro-cov { color: #b23c00; }
+#ro-cov { font-weight: 700; }
+#ro-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* REC: last button in the right-hand stack, same size as the others. Off: a red ring. Recording: the button fills red,
+   the dot goes solid white and the button pulses slowly (steady under Battery saver or reduced motion). */
+.recdot { width: 18px; height: 18px; margin: 3px 0; border-radius: 50%; border: 2.5px solid #d32f2f; box-sizing: border-box; }
+#rightbtns #btn-rec { color: #c62828; }
+#rightbtns #btn-rec.on { background: #d32f2f; color: #fff; }
+#btn-rec.on .recdot { background: #fff; border-color: #fff; }
+#btn-rec.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; animation: recpulse 2.4s ease-in-out infinite; pointer-events: none; }
+@keyframes recpulse { 50% { opacity: .22; } }
+body.saver #btn-rec.on::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { #btn-rec.on::after { animation: none; } }
+/* While recording: a thin red line across the top of the screen, over every panel, so a running track is never forgotten */
+#recbar { position: fixed; left: 0; right: 0; top: var(--sat); height: 3px; background: #e53935; z-index: 50; pointer-events: none; }
+#recbar[hidden] { display: none; }
+#ro-more { margin-top: 4px; padding-top: 4px; border-top: 1px solid #ddd; font-size: 12px; font-weight: 400; }
+#inforow { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 10px; line-height: 13px; color: #333; white-space: nowrap; }
+#attrib { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#attrib a { color: #0a4fa8; text-decoration: none; }
+#attrib-more { font-size: 13px; padding: 0 2px; }
+#scalehost .maplibregl-ctrl-scale { margin: 0; font-size: 10px; line-height: 12px; padding: 0 3px; border: 1.5px solid #111; border-top: 0; background: transparent; color: #111; }
+
+/* layers sheet: slides up from the bottom; light backdrop so the map change is visible */
+.sheetwrap { background: rgba(0,0,0,.18); align-items: flex-end; }
+.card.sheet { max-width: 520px; border-radius: 16px; box-shadow: 0 -2px 12px rgba(0,0,0,.35); }
+.sheet .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #555; margin: 12px 0 6px; }
+#layerseg { display: flex; background: #eee; border-radius: 12px; padding: 3px; gap: 3px; }
+#layerseg button { flex: 1; border-radius: 9px; background: transparent; padding: 0; height: 40px; font-weight: 600; }
+#layerseg button.on { background: #0a62d0; color: #fff; }
+#blendrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+#blendrow input { flex: 1; }
+#opacityval { width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+.tog { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border-radius: 0; padding: 10px 0; min-height: 52px; border-bottom: 1px solid #eee; }
+.tog .t { flex: 1; font-weight: 600; }
+.tog small { display: block; font-weight: 400; color: #555; font-size: 12px; }
+.tog .sw { width: 46px; height: 28px; border-radius: 14px; background: #ccc; position: relative; flex: none; transition: background .15s; }
+.tog .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.4); transition: left .15s; }
+.tog.on .sw { background: #1b7f2a; }
+.tog.on .sw::after { left: 21px; }
+.sw-ic { width: 26px; height: 26px; border-radius: 6px; flex: none; }
+.sw-ic.lift { background: linear-gradient(135deg, transparent 42%, #1a1206 42%, #1a1206 46%, #ffd60a 46%, #ffd60a 54%, #1a1206 54%, #1a1206 58%, transparent 58%), linear-gradient(45deg, #fff 40%, #1e9e3a 40%, #1e9e3a 52%, #fff 52%); border: 1px solid #ccc; }
+.sw-ic.guide { background: radial-gradient(circle, #2f6ea5 35%, #fff 37%, #fff 50%, transparent 52%), #e8eef4; }
+.sw-ic.slope { background: linear-gradient(90deg, #ffd600 25%, #ff8c00 25% 50%, #e21e28 50% 75%, #9b2fae 75%); }
+
+/* GPS position: blue dot, white ring, heading cone */
+.me .dot { inset: 2px; }
+.lab { font-size: 10px; line-height: 11px; font-weight: 700; letter-spacing: .01em; }
+#btn-compass.on .lab { color: #fff; }
+/* the map owns every touch gesture (iOS Safari would otherwise take pinch and rotate for page zoom) */
+#map, #map canvas { touch-action: none; }
+#slopelegend .lgtop { display: flex; align-items: center; gap: 4px; }
+#lg-info { background: transparent; padding: 0; width: 30px; height: 26px; font-size: 16px; color: #0a4fa8; flex: none; }
+#slopelegend .sw { flex-wrap: nowrap; margin: 1px 0 0; white-space: nowrap; }
+#slopelegend .hint2 { margin-top: 3px; max-width: 300px; }
+.sw-ic.area { background: #fff; border: 3px dotted #0b2545; border-radius: 8px; }
+.dotkey { display:inline-block; width:18px; height:0; border-top:4px dotted #0b2545; vertical-align:middle; margin-right:4px; }
+.helpbody h3 { font-size: 15px; margin: 12px 0 4px; color: #0b2545; }
+.helpbody ol, .helpbody ul { padding-left: 20px; margin: 4px 0; }
+.helpbody li { margin: 5px 0; line-height: 1.4; font-size: 14px; }
+.linkbtn { display: block; width: 100%; margin-top: 8px; min-height: 44px; background: none; border: 0; color: #0b5cad; font-size: 16px; text-decoration: underline; }
+.rec { color: #d32f2f; font-weight: 700; }
+.sw-ic.track { background: linear-gradient(135deg, transparent 44%, #ff6a00 44% 56%, transparent 56%), #fff; border: 1px solid #ccc; }
+.sw-ic.saver { background: linear-gradient(90deg, #2e7d32 0 55%, #e0e0e0 55%); border: 2px solid #333; border-radius: 4px; height: 16px; margin: 5px 0; }
+.sw-ic.dark { background: #1b1f24; border: 1px solid #555; }
+.row.sos { flex-wrap: wrap; }
+.btnlink.tel { background: #c62828; color: #fff; }
+.patrol { margin: 8px 0 4px; line-height: 1.45; }
+.patrol .btnlink.tel { display: inline-block; margin: 4px 6px 2px 0; }
+h3.sub { font-size: 15px; margin: 14px 0 4px; color: #0b2545; }
+#sc-out { margin: 6px 0 10px; padding: 8px 10px; background: #f6f7f9; border-radius: 10px; }
+.sclist { margin: 0; padding-left: 18px; font-size: 14px; }
+.sclist li { margin: 4px 0; } .sclist li.ok::marker { color: #2e7d32; } .sclist li.bad { color: #b71c1c; } .sclist li.warn { color: #8a5a00; }
+.mapnotes { margin-top: 10px; } .mapnotes summary { font-size: 14px; color: #0b2545; min-height: 44px; display: flex; align-items: center; }
+/* Layers sheet: always leave the header and a strip of map above it (tap there to close); the sheet scrolls instead */
+.card.sheet { max-height: calc(100% - var(--sat) - var(--hdr) - 40px); }
+/* official trail map: list in the storage panel, full-screen viewer */
+.sw-ic.tmap { background: linear-gradient(160deg, transparent 46%, #1f5fd6 46% 52%, transparent 52%), linear-gradient(20deg, transparent 50%, #1e9e3a 50% 56%, transparent 56%), linear-gradient(180deg, #dfe9f3 0 40%, #fff 40%); border: 1px solid #ccc; }
+.tog .chev { font-size: 26px; color: #999; width: 46px; text-align: center; flex: none; }
+.grow { flex: 1; }
+.tmrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 0; border-top: 1px solid #eee; font-size: 14px; }
+.tmrow .tmname { flex: 1 1 180px; }
+.tmrow .tmname span { display: block; font-size: 13px; }
+.tmrow .tmname .ok { color: #1b7f2a; } .tmrow .tmname .old { color: #b35c00; font-weight: 600; } .tmrow .tmname .none { color: #777; }
+.tmrow .btns { display: flex; gap: 6px; }
+#tmview { position: absolute; inset: 0; z-index: 20; background: #111; display: flex; flex-direction: column; }
+#tmview[hidden] { display: none; }
+#tm-bar { display: flex; align-items: center; gap: 8px; padding: calc(var(--sat) + 6px) calc(var(--sar) + 8px) 6px calc(var(--sal) + 8px); background: #fff; }
+#tm-bar select { flex: 1 1 auto; min-width: 0; font: inherit; font-weight: 600; padding: 8px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+#tm-season { background: #e8f5e9; color: #1b5e20; border-bottom: 2px solid #1b7f2a; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+#tm-season.old { background: #fff3e0; color: #7a3d00; border-bottom-color: #e65100; }
+#tm-season[hidden] { display: none; }
+#tm-credit { background: #f4f4f4; color: #333; padding: 4px 12px; font-size: 12px; border-bottom: 1px solid #ddd; }
+#tm-credit[hidden] { display: none; }
+#tm-page { background: #eee; white-space: nowrap; }
+#tm-stage { position: relative; flex: 1; overflow: hidden; touch-action: none; background: #222; padding-bottom: var(--sab); }
+#tm-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#tm-empty { position: absolute; left: 0; right: 0; top: 40%; color: #fff; text-align: center; padding: 0 24px; }
+#tm-empty .hint { color: #bbb; }
+#homerow { display: flex; align-items: center; gap: 10px; padding: 8px 0 10px; border-bottom: 1px solid #eee; }
+#homerow label { font-weight: 600; flex: none; }
+#homerow select { flex: 1; min-width: 0; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+.area .state.warn { color: #8a5a00; background: none; border: 0; padding: 0; }
