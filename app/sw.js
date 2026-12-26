@@ -4,8 +4,8 @@
    'epic:' (localStorage keys), and every delete below is limited to names with the 'epic-app-' prefix. Never add a broad
    delete (caches.keys() then delete outside the prefix, localStorage.clear(), indexedDB.databases() then delete).
    Japan Ski Maps uses 'shell-*', 'files-v2', 'tiles-v1', 'skimap', 'skimap-tiles2', 'skimap-tiles': never touch them. */
-const VERSION = 'epic-app-20261226005045';
-const ASSET_V = '20261226005045';  // same value as the ?v= on style.css and app.js in index.html
+const VERSION = 'epic-app-20261226005130';
+const ASSET_V = '20261226005130';  // same value as the ?v= on style.css and app.js in index.html
 const APP_PREFIX = 'epic-app-';
 const FILE_CACHE = 'epic-files-v1';
 const TILE_DB = 'epic-tiles';

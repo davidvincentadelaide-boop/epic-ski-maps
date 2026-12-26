@@ -23,7 +23,7 @@ html, body { margin: 0; background: #12372a; }
 #boot small { font-weight: 400; font-size: 14px; opacity: .85; max-width: 300px; min-height: 3.6em; }
 </style>
 <link rel="stylesheet" href="vendor/maplibre-gl.css" media="print" onload="this.media='all'; window.__css1 = 1; window.__bootTry && __bootTry()">
-<link rel="stylesheet" href="style.css?v=20261226005045" media="print" onload="this.media='all'; window.__css2 = 1; window.__bootTry && __bootTry()">
+<link rel="stylesheet" href="style.css?v=20261226005130" media="print" onload="this.media='all'; window.__css2 = 1; window.__bootTry && __bootTry()">
 </head>
 <body>
 <div id="boot" role="status"><svg viewBox="90 186 844 614" aria-hidden="true"><rect x="90" y="186" width="844" height="614" rx="0" fill="none"/><circle cx="700" cy="330" r="110" fill="#f2a33a"/><path d="M110 772 L360 380 L470 540 L600 330 L914 772 Z" fill="#fff"/><path d="M110 772 L360 380 L410 455 L330 772 Z" fill="#d8e6ef"/><path d="M190 690 C 320 650, 410 720, 560 676 S 760 650, 860 700" fill="none" stroke="#12372a" stroke-width="34"/></svg>Epic Ski Maps<small id="boot-msg">Opening…</small></div>
@@ -276,7 +276,7 @@ html, body { margin: 0; background: #12372a; }
   <div class="card wide">
     <div class="cardhead"><h2>Map sources</h2><button class="close" data-close="sources">✕</button></div>
     <ul class="small">
-      <li>Aerial photo, Perisher (NSW): NSW Imagery web service. © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to <a href="https://www.spatial.nsw.gov.au" target="_blank" rel="noopener">spatial.nsw.gov.au</a>. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; stored unchanged. Low zooms over Victoria and NSW come from the same service.</li>
+      <li>Aerial photo, Perisher (NSW): NSW Imagery web service. © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to <a href="https://www.spatial.nsw.gov.au" target="_blank" rel="noopener">spatial.nsw.gov.au</a>. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Perisher tiles are stored unchanged. Low zooms over Victoria and NSW come from the same service, recompressed, and fill the edges of the Victorian photo.</li>
       <li>Aerial photo, Hotham and Falls Creek (Victoria): Contains modified Copernicus Sentinel data (Sentinel-2, 10 m), processed by this app's build script. Softer than an aerial photo close up.</li>
       <li>Terrain, contours and slope: Vicmap Elevation DEM 10m, © The State of Victoria, Department of Energy, Environment and Climate Action, <a href="https://discover.data.vic.gov.au/dataset/vicmap-elevation-dem-10m" target="_blank" rel="noopener">CC BY 4.0</a>; NSW 5 m elevation, © State of New South Wales (Spatial Services, DCS NSW), CC BY 4.0; gaps filled from Copernicus GLO-30 DEM, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. Shading and contours are made by this app's build script, not by those agencies. Overview shading at low zoom: Terrain Tiles on AWS Open Data (Mapzen; <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">attribution</a>): Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017.</li>
       <li>Lifts &amp; runs: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Data available under the <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">Open Database License (ODbL)</a>. Lifts: yellow lines with a dot at each end station (white while slope shading is on). Run colours: green easy, blue intermediate, black advanced/expert, grey = no difficulty in OSM. Ski area outline (optional, navy dots): OSM landuse=winter_sports, drawn by volunteers, not the patrolled boundary. Dashed lines are ski roads and cat tracks, or easy runs whose name says Road, Traverse, Trail or Track. Colours are OSM's tagged difficulty, not a judgement of conditions.</li>
@@ -289,12 +289,12 @@ html, body { margin: 0; background: #12372a; }
 </div>
 
 <script src="vendor/maplibre-gl.js" defer></script>
-<script src="app.js?v=20261226005045" defer></script>
+<script src="app.js?v=20261226005130" defer></script>
 <script>
 /* Self-repair: if this page arrived fresh but an older service worker handed it an old style.css or app.js,
    drop this app's service worker and reload once (online only). Stored map tiles are kept. */
 (function () {
-  var V = '20261226005045';
+  var V = '20261226005130';
   addEventListener('load', function () {
     var css = getComputedStyle(document.documentElement).getPropertyValue('--build').replace(/["\s]/g, '');
     if ((css === V && window.APP_BUILD === V) || !navigator.onLine || !navigator.serviceWorker || sessionStorage.getItem('epic:heal') === V) return;

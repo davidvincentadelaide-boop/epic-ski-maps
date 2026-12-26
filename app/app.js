@@ -1,4 +1,4 @@
-window.APP_BUILD = '20261226005045';  // must match index.html and style.css (build/bump-version.sh)
+window.APP_BUILD = '20261226005130';  // must match index.html and style.css (build/bump-version.sh)
 /* Epic Ski Maps: offline map of Mount Hotham, Falls Creek and Perisher with vector contours, GPS, downloads and lines.
    Built from Japan Ski Maps (ski-tour-map), with its own storage names.
 
@@ -1257,16 +1257,15 @@ async function clearTrack() {
 }
 
 /* ------------------------------------------------------------ emergency */
-// Patrol and medical numbers per resort, only as the resort's own pages give them (checked 21 Dec 2026; sources in
+// Patrol and medical numbers per resort, only as the resort's or the patrol's own pages give them (dates below; sources in
 // build/spots.md, "Safety contacts found"). 000 comes first on the SOS screen for anything serious.
 const RESCUE = {
   'hotham': { lines: [['(03) 5759 4038', 'Ski Patrol', 'winter, 7.30 am to 5.30 pm'], ['(03) 5759 3550', 'Resort Management', 'office line']],
     src: 'mthotham.com.au, Alpine Responsibility Code and Contact Us pages', url: 'https://www.mthotham.com.au/alpineresponsibilitycode', checked: '21 Dec 2026' },
   'falls-creek': { lines: [['(03) 5758 3502', 'Ski Patrol', '8 am to 5.30 pm on lift-operating days; outside those hours call 000']],
     src: 'fallscreek.com.au/ski-patrol', url: 'https://www.fallscreek.com.au/ski-patrol/', checked: '21 Dec 2026' },
-  'perisher': { lines: [['(02) 5138 1828', 'Sotero Medical Centre, Perisher', 'medical centre, not ski patrol']],
-    src: 'perisher.com.au, Resort Services page', url: 'https://perisher.com.au/resort-info/know-perisher/resort-services', checked: '21 Dec 2026',
-    unconfirmed: 'Perisher Ski Patrol: number not confirmed (none found on the resort\'s services page)' },
+  'perisher': { lines: [['(02) 6459 4666', 'Ski Patrol Dispatch', 'winter, 8 am to 5 pm; at all other times call 000'], ['(02) 5138 1828', 'Sotero Medical Centre, Perisher', 'medical centre, not ski patrol; number from perisher.com.au']],
+    src: 'perisherskipatrol.org.au, Contact Us page', url: 'https://perisherskipatrol.org.au/get-in-touch/', checked: '26 Dec 2026' },
 };
 // Dial with the country code (+61), so it works whatever SIM is in the phone; show the domestic form.
 const telIntl = (t) => '+61' + t.replace(/[^0-9]/g, '').replace(/^0/, '');

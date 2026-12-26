@@ -94,7 +94,7 @@ Only numbers a source confirms. Checked 21 December 2026\.
 | Mount Hotham Ski Patrol | (03) 5759 4038, winter 7.30 am to 5.30 pm | mthotham.com.au, Alpine Responsibility Code page |
 | Mount Hotham Resort Management | (03) 5759 3550 | mthotham.com.au, Alpine Responsibility Code and Contact Us pages |
 | Falls Creek Ski Patrol | (03) 5758 3502, 8 am to 5.30 pm on lift-operating days; outside those hours call 000 | fallscreek.com.au/ski-patrol |
-| Perisher Ski Patrol | Not confirmed (no number found on the resort's services page) | n/a |
+| Perisher Ski Patrol Dispatch | (02) 6459 4666, 8 am to 5 pm in winter; at all other times call 000 (checked 26 Dec 2026) | perisherskipatrol.org.au/get-in-touch |
 | Sotero Medical Centre, Perisher | (02) 5138 1828 | perisher.com.au, Resort Services page |
 
 The Hotham page also notes there is no phone reception in many backcountry areas.

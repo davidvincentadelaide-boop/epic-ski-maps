@@ -64,8 +64,8 @@ The app works like Japan Ski Maps (same buttons, same sizes). What differs:
   The full list, with sources, is in the app at `guide.html`.
 - **Run colours** follow Australian signage: green easy, blue intermediate, black advanced.
 - **SOS**: 000 first (police, fire, ambulance), then the resort's numbers, each with label, hours, source and the date
-  checked (21 Dec 2026), dialled as `tel:+61…`. Perisher Ski Patrol shows "number not confirmed" with the Sotero
-  Medical Centre number.
+  checked (21 Dec 2026; Perisher Ski Patrol 26 Dec 2026), dialled as `tel:+61…`. The Perisher patrol number comes from the
+  patrol's own site, [perisherskipatrol.org.au](https://perisherskipatrol.org.au/get-in-touch/), not the resort's.
 
   | Resort | Number | Label and hours |
   |---|---|---|
@@ -73,7 +73,7 @@ The app works like Japan Ski Maps (same buttons, same sizes). What differs:
   | Mount Hotham | (03) 5759 4038 | Ski Patrol, winter 7.30 am to 5.30 pm |
   | Mount Hotham | (03) 5759 3550 | Resort Management |
   | Falls Creek | (03) 5758 3502 | Ski Patrol, 8 am to 5.30 pm on lift days; otherwise 000 |
-  | Perisher | not confirmed | Ski Patrol |
+  | Perisher | (02) 6459 4666 | Ski Patrol Dispatch, winter 8 am to 5 pm; otherwise 000 |
   | Perisher | (02) 5138 1828 | Sotero Medical Centre |
 - **Compass declination** comes from the World Magnetic Model 2025 for mid-2027: about 12.6° E at Hotham and Falls
   Creek, 12.9° E at Perisher (`app/data/declination.json`).
@@ -129,7 +129,7 @@ elevation z15 (Vicmap 10 m in Victoria, NSW 5 m at Perisher).
 
 | Layer | Source | Terms, quoted, and link |
 |---|---|---|
-| Aerial photo, Perisher; overview photo z5 to 9 | NSW Imagery web service, NSW Spatial Services (`maps.six.nsw.gov.au`) | Attribution: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au". Licence: Creative Commons Attribution 4.0 ([spatial.nsw.gov.au/copyright](https://www.spatial.nsw.gov.au/copyright), [web services terms](https://www.spatial.nsw.gov.au/products_and_services/web_services/terms_and_conditions)) [?]: those pages could not be read from the build machine; one older NSW Imagery sheet cites CC BY-ND [?]. Tiles are stored unchanged, which suits either licence. |
+| Aerial photo, Perisher; overview photo z5 to 9 | NSW Imagery web service, NSW Spatial Services (`maps.six.nsw.gov.au`) | Attribution: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au". Licence: Creative Commons Attribution 4.0 ([spatial.nsw.gov.au/copyright](https://www.spatial.nsw.gov.au/copyright), [web services terms](https://www.spatial.nsw.gov.au/products_and_services/web_services/terms_and_conditions)) [?]: those pages could not be read from the build machine. The Data.NSW record "NSW Imagery" gives "Creative Commons Attribution" with no version (read 26 Dec 2026); an older NSW Imagery sheet cites CC BY-ND [?]. Perisher tiles are stored unchanged. The overview tiles (z5 to 9) are recompressed as JPEG, and parts of the z10 tiles fill the edges of the Victorian photo: CC BY allows that, CC BY-ND may not. |
 | Aerial photo, Hotham and Falls Creek | Copernicus Sentinel-2 L2A, scenes S2B_55HEV_20260205 and S2B_55HDV_20260205 (one pass on 5 Feb 2026, 0.06% and 0.13% cloud, no snow), from the AWS Open Data copy (Element 84); edges outside the clips filled from NSW Imagery z10 | "Access to Sentinel data is free, full and open for the broad Regional, National, European and International user community." ([Sentinel Data Legal Notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice)). Credited as "Contains modified Copernicus Sentinel data". |
 | Elevation, Victoria | Vicmap Elevation DEM 10 m, DEECA | Creative Commons Attribution 4.0; "Copyright (c) The State of Victoria, Department of Energy, Environment and Climate Action" ([DataVic](https://discover.data.vic.gov.au/dataset/vicmap-elevation-dem-10m)) |
 | Elevation, NSW | NSW 5 m elevation (`NSW_5M_Elevation`), NSW Spatial Services | As NSW Imagery above (CC BY 4.0 [?]) |
@@ -176,5 +176,4 @@ Results go to `test/out/` and `test/iso-out/` (not committed).
 - Victoria's aerial photo is Sentinel-2 at 10 m, so it is soft past zoom 14 (trees and tracks, not single rocks). Terrain
   and Blend carry the detail there. Perisher has NSW aerial imagery to zoom 18.
 - 16 of the 39 spots are estimates (dashed): the sources give no exact place.
-- Perisher Ski Patrol's phone number is not confirmed.
 - OSM run difficulty and ski area outlines are volunteer data: the outline is not the patrolled boundary.
