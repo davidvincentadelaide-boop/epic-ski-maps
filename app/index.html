@@ -23,7 +23,7 @@ html, body { margin: 0; background: #12372a; }
 #boot small { font-weight: 400; font-size: 14px; opacity: .85; max-width: 300px; min-height: 3.6em; }
 </style>
 <link rel="stylesheet" href="vendor/maplibre-gl.css" media="print" onload="this.media='all'; window.__css1 = 1; window.__bootTry && __bootTry()">
-<link rel="stylesheet" href="style.css?v=20261221000000" media="print" onload="this.media='all'; window.__css2 = 1; window.__bootTry && __bootTry()">
+<link rel="stylesheet" href="style.css?v=20261226005045" media="print" onload="this.media='all'; window.__css2 = 1; window.__bootTry && __bootTry()">
 </head>
 <body>
 <div id="boot" role="status"><svg viewBox="90 186 844 614" aria-hidden="true"><rect x="90" y="186" width="844" height="614" rx="0" fill="none"/><circle cx="700" cy="330" r="110" fill="#f2a33a"/><path d="M110 772 L360 380 L470 540 L600 330 L914 772 Z" fill="#fff"/><path d="M110 772 L360 380 L410 455 L330 772 Z" fill="#d8e6ef"/><path d="M190 690 C 320 650, 410 720, 560 676 S 760 650, 860 700" fill="none" stroke="#12372a" stroke-width="34"/></svg>Epic Ski Maps<small id="boot-msg">Opening…</small></div>
@@ -289,12 +289,12 @@ html, body { margin: 0; background: #12372a; }
 </div>
 
 <script src="vendor/maplibre-gl.js" defer></script>
-<script src="app.js?v=20261221000000" defer></script>
+<script src="app.js?v=20261226005045" defer></script>
 <script>
 /* Self-repair: if this page arrived fresh but an older service worker handed it an old style.css or app.js,
    drop this app's service worker and reload once (online only). Stored map tiles are kept. */
 (function () {
-  var V = '20261221000000';
+  var V = '20261226005045';
   addEventListener('load', function () {
     var css = getComputedStyle(document.documentElement).getPropertyValue('--build').replace(/["\s]/g, '');
     if ((css === V && window.APP_BUILD === V) || !navigator.onLine || !navigator.serviceWorker || sessionStorage.getItem('epic:heal') === V) return;

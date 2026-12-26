@@ -1,4 +1,4 @@
-window.APP_BUILD = '20261221000000';  // must match index.html and style.css (build/bump-version.sh)
+window.APP_BUILD = '20261226005045';  // must match index.html and style.css (build/bump-version.sh)
 /* Epic Ski Maps: offline map of Mount Hotham, Falls Creek and Perisher with vector contours, GPS, downloads and lines.
    Built from Japan Ski Maps (ski-tour-map), with its own storage names.
 

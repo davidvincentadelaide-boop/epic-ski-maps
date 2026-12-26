@@ -1,4 +1,4 @@
-Source: OpenStreetMap API map downloads (14 boxes, 2026-12-21)
+Source: Geofabrik extract https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf (file date 2026-12-26)
 
 | Resort | Area | OSM lifts | OSM runs | Easy / Int. / Adv. / Unknown | Named runs | Coverage |
 |---|---|---:|---:|---|---:|---|
